@@ -56,10 +56,16 @@ metadata:
     app: prometheus-server
 spec:
   replicas: 1
-  # The data volume is ReadWriteOnce: a rolling update can start the new pod
-  # on another node, where it cannot attach the volume until the old pod is gone.
+  # The data volume is ReadWriteOnce: the default rolling update can start the
+  # new pod on another node, where it cannot attach the volume until the old
+  # pod is gone. maxSurge 0 stops the old pod first. This keeps the
+  # RollingUpdate type on purpose: switching to Recreate is refused by a
+  # server-side apply while the defaulted rollingUpdate block is still there.
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: prometheus-server
@@ -82,7 +88,7 @@ spec:
       {{- end }}
       containers:
         - name: prometheus
-          image: {{ .Values.monitoring.image | default "docker.io/prom/prometheus:v3.15.0" }}
+          image: {{ .Values.monitoring.image | default "docker.io/prom/prometheus:v3.16.0" }}
           imagePullPolicy: {{ .Values.monitoring.imagePullPolicy | default "IfNotPresent" }}
           {{- with .Values.monitoring.resources }}
           resources:
