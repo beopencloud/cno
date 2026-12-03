@@ -147,6 +147,19 @@ monitoring:
   pvcSize: 15Gi
   accessMode: ReadWriteOnce
   # storageClassName: gp2
+  # Prometheus of door-monitoring, queried by door-agent for endpoint metrics.
+  image: docker.io/prom/prometheus:v3.15.0   # was untagged (latest), pulled on every start
+  imagePullPolicy: IfNotPresent
+  scrapeInterval: 15s                        # was 5s
+  # Not set by default. cloudoor-prod runs with:
+  # resources:
+  #   requests: {cpu: 500m, memory: 1536Mi}
+  #   limits: {cpu: "2", memory: 3Gi}
+  # Pod scheduling (rendered only when set).
+  # nodeSelector:
+  #   doks.digitalocean.com/node-pool: cloudoor-prod-monitoring-pool
+  # tolerations: []
+  # affinity: {}
   
 metrics-server:
   args:
