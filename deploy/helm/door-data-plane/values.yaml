@@ -108,6 +108,8 @@ doorAgent:
     METRICS_SERVER_RATE_LIMIT_DURATION_MS: 10
     METRICS_SERVER_RATE_LIMIT: 500
     METRICS_SERVER_REQUEST_TIMEOUT_SECOND: 30
+    # Pause between two endpoint metrics cycles (door-agent >= v3.0.21; older versions ignore it).
+    METRICS_SERVER_LOOP_INTERVAL_SECOND: 120
   pipeline:
     cpuLimit: "1000m"
     memoryLimit: "2500Mi" 
@@ -147,6 +149,21 @@ monitoring:
   pvcSize: 15Gi
   accessMode: ReadWriteOnce
   # storageClassName: gp2
+  # Prometheus of door-monitoring, queried by door-agent for endpoint metrics.
+  # Was untagged (latest) with pull Always. Clusters already on a newer 3.x
+  # should set their version here rather than go down.
+  image: docker.io/prom/prometheus:v3.16.0
+  imagePullPolicy: IfNotPresent
+  scrapeInterval: 15s                        # was 5s
+  # Not set by default. cloudoor-prod runs with:
+  # resources:
+  #   requests: {cpu: 500m, memory: 1536Mi}
+  #   limits: {cpu: "2", memory: 3Gi}
+  # Pod scheduling (rendered only when set). cloudoor-prod has
+  # tolerations: [{key: exclusive, operator: Equal, value: "true", effect: NoSchedule}]
+  # nodeSelector: {}
+  # tolerations: []
+  # affinity: {}
   
 metrics-server:
   args:
