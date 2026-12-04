@@ -103,7 +103,14 @@ doorAgent:
   metricServer: true
   image:
     name: docker.io/beopenit/door-agent
-    version: v3.0.5
+    version: v3.0.21
+  # Optional door-agent features (door-agent >= v3.0.21), off by default.
+  # domainOperatorEnabled: the agent handles domain CRDs (DOMAIN_OPERATOR_ENABLED).
+  # Only on a cluster that runs the Door domain operator.
+  domainOperatorEnabled: false
+  # smartPortListenScan: read listening ports from /proc on App status sync (SMART_PORT_LISTEN_SCAN).
+  # Pulls harbor.tooling.door.africa/default/smart-port-proc:1 and busybox:1.36 as ephemeral containers.
+  smartPortListenScan: false
   rateLimit:
     METRICS_SERVER_RATE_LIMIT_DURATION_MS: 10
     METRICS_SERVER_RATE_LIMIT: 500
