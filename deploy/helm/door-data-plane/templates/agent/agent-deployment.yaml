@@ -65,6 +65,8 @@ spec:
               value: {{ .Values.doorAgent.rateLimit.METRICS_SERVER_RATE_LIMIT_DURATION_MS | quote }}
             - name: METRICS_SERVER_REQUEST_TIMEOUT_SECOND
               value: {{ .Values.doorAgent.rateLimit.METRICS_SERVER_REQUEST_TIMEOUT_SECOND | quote }}
+            - name: METRICS_SERVER_LOOP_INTERVAL_SECOND
+              value: {{ .Values.doorAgent.rateLimit.METRICS_SERVER_LOOP_INTERVAL_SECOND | default 120 | quote }}
             - name: IN_CLUSTER
               value: "true"
             - name: DOOR_NAMESPACE
