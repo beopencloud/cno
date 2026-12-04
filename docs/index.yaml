@@ -2,6 +2,22 @@ apiVersion: v1
 entries:
   door-agent:
   - apiVersion: v2
+    appVersion: v3.0.21
+    created: "2026-12-04T10:15:49.18826Z"
+    dependencies:
+    - alias: metrics-server
+      condition: doorAgent.metricServer
+      name: metrics-server
+      repository: https://kubernetes-sigs.github.io/metrics-server
+      version: 3.8.2
+    description: Chart for DOOR agent
+    digest: b4eae97747c1ec4a0e96b3f8925c9107eff433710db5ba1866c720d416ebd2d6
+    name: door-agent
+    type: application
+    urls:
+    - https://beopencloud.github.io/cno/door-agent-v3.0.21.tgz
+    version: v3.0.21
+  - apiVersion: v2
     appVersion: v3.0.16
     created: "2026-10-18T11:19:56.000000Z"
     dependencies:

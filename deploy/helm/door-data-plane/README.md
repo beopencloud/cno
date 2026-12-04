@@ -65,6 +65,18 @@ doorAgent:
       name: my-licence
 ```
 
+- __Changes in v3.0.21__
+
+- door-agent: new env `METRICS_SERVER_LOOP_INTERVAL_SECOND`, the pause between two endpoint metrics cycles. door-agent v3.0.21 reads it (default 30 in the agent); older agents ignore it.
+
+```yaml
+doorAgent:
+  rateLimit:
+    METRICS_SERVER_LOOP_INTERVAL_SECOND: 120  # the template uses 120 when unset
+```
+
+- Prometheus in `door-monitoring`: scrape and rule evaluation every 15s instead of 5s; the demo rule and the alerting block are removed; image pinned to `prom/prometheus:v3.16.0` with `IfNotPresent`; strategy RollingUpdate with `maxSurge: 0` and `maxUnavailable: 1` (the PVC is RWO); optional `resources`, `nodeSelector`, `tolerations` and `affinity`. See `monitoring.*` in values.yaml.
+
 - __Optional door-agent settings (v3.0.16)__
 
 All of them default to the previous rendering.
