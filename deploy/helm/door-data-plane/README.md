@@ -65,6 +65,20 @@ doorAgent:
       name: my-licence
 ```
 
+- __Changes in v3.0.22__
+
+- Default door-agent image: `v3.0.21` instead of `v3.0.5`. A new install now gets the agent that runs on the Door control-plane cluster. Set `doorAgent.image.version` to keep another version.
+- Two optional door-agent settings, off by default and rendered only when `true`:
+
+```yaml
+doorAgent:
+  # DOMAIN_OPERATOR_ENABLED: the agent handles domain CRDs. Only on a cluster
+  # that runs the Door domain operator.
+  domainOperatorEnabled: false
+  # SMART_PORT_LISTEN_SCAN: read listening ports from /proc on App status sync.
+  smartPortListenScan: false
+```
+
 - __Changes in v3.0.21__
 
 - door-agent: new env `METRICS_SERVER_LOOP_INTERVAL_SECOND`, the pause between two endpoint metrics cycles. door-agent v3.0.21 reads it (default 30 in the agent); older agents ignore it.
