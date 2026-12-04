@@ -102,11 +102,11 @@ spec:
                 secretKeyRef:
                   name: {{ include "door-agent.licenceSecret" . }}
                   key: uuid
-            {{- if .Values.doorAgent.domainOperatorEnabled }}
+            {{- if eq (toString .Values.doorAgent.domainOperatorEnabled) "true" }}
             - name: DOMAIN_OPERATOR_ENABLED
               value: "true"
             {{- end }}
-            {{- if .Values.doorAgent.smartPortListenScan }}
+            {{- if eq (toString .Values.doorAgent.smartPortListenScan) "true" }}
             - name: SMART_PORT_LISTEN_SCAN
               value: "true"
             {{- end }}

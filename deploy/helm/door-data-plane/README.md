@@ -79,6 +79,8 @@ doorAgent:
   smartPortListenScan: false
 ```
 
+With `smartPortListenScan: true`, the agent can start ephemeral containers from `harbor.tooling.door.africa/default/smart-port-proc:1` and `busybox:1.36`. Enable it only on a cluster that can pull them. Both keys render only when they are exactly `true`.
+
 - __Changes in v3.0.21__
 
 - door-agent: new env `METRICS_SERVER_LOOP_INTERVAL_SECOND`, the pause between two endpoint metrics cycles. door-agent v3.0.21 reads it (default 30 in the agent); older agents ignore it.

@@ -109,6 +109,7 @@ doorAgent:
   # Only on a cluster that runs the Door domain operator.
   domainOperatorEnabled: false
   # smartPortListenScan: read listening ports from /proc on App status sync (SMART_PORT_LISTEN_SCAN).
+  # Pulls harbor.tooling.door.africa/default/smart-port-proc:1 and busybox:1.36 as ephemeral containers.
   smartPortListenScan: false
   rateLimit:
     METRICS_SERVER_RATE_LIMIT_DURATION_MS: 10

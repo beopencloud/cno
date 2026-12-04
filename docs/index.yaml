@@ -11,7 +11,7 @@ entries:
       repository: https://kubernetes-sigs.github.io/metrics-server
       version: 3.8.2
     description: Chart for DOOR agent
-    digest: 52a6398b7e73506a7c751be2903401ec97e568f092a99f4340d43e8360f93779
+    digest: 02c159c429d4dca27d51f1508cc2c3db9f4fd6a426d2993970d9e2b9d6490af1
     name: door-agent
     type: application
     urls:
