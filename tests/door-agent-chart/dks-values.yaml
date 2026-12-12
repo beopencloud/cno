@@ -1,0 +1,47 @@
+# Values as DKS writes them (dks_common.build_door_helm_values + dks-agent
+# _to_chart_image_keys, dks-agent commit 38a03da), with the gateway block.
+# Versions are markers: the test checks that each one reaches its image.
+defaultCluster: false
+global:
+  doorAPI:
+    externalUrl: https://api.example.com
+doorAgent:
+  image:
+    name: docker.io/beopenit/door-agent
+    version: t-agent
+  metricServer: true
+  kafka:
+    brokers: kafka.example.com:9094
+  licence:
+    secret:
+      name: door-agent-licence
+doorOnboarding:
+  image:
+    name: docker.io/beopenit/onboarding-operator-kubernetes
+    version: t-onb
+doorCD:
+  image:
+    name: docker.io/beopenit/door-cd-operator
+    version: t-cd
+  env:
+    DEFAULT_INTERNAL_GATEWAY_DOMAIN: apps.example.com
+doorAPIM:
+  image:
+    name: docker.io/doorcloud/apim-operator
+    version: t-apim
+doorHelm:
+  image:
+    name: docker.io/beopenit/door-helm
+    version: t-helm
+monitoring:
+  include: false
+ciDockerEngine:
+  enabled: false
+doorApiGateway:
+  external:
+    type: loadBalancer
+    nodeSelector: null
+    tolerationsKey: null
+    loadBalancerIP: 203.0.113.10
+  internal:
+    enabled: false

@@ -1,3 +1,6 @@
+# Default image versions are the set that runs in production (Door control
+# plane and DKS clusters, December 2026). values.schema.json rejects unknown
+# keys, so a misspelt key fails the install instead of being ignored.
 global:
   # door-api config
   doorAPI:
@@ -5,7 +8,7 @@ global:
       # will be applied to pods and deployment
     protocol: http
     # internalServiceName: door-api-svc
-    externalUrl: https://api.apps.gocno.io
+    externalUrl: https://api.example.com
     heathCheck:
       image:
         name: docker.io/nginxinc/nginx-unprivileged
@@ -20,6 +23,14 @@ doorOnboarding:
   image:
     name: docker.io/beopenit/onboarding-operator-kubernetes
     version: v3.0.2
+  # ClusterRole bound to the viewers of an environment (RoleBinding
+  # door-viewer-role-binding). The chart creates door-viewer-cluster-role.
+  # Without this the operator falls back to "viewer", which does not exist.
+  viewerRole: door-viewer-cluster-role
+  # Extra environment variables of the operator (list of name/value).
+  # envs:
+  #   - name: DEFAULT_ADMIN_ROLE
+  #     value: cluster-admin
   # resources:
   #   requests:
   #     cpu: 100m
@@ -44,7 +55,12 @@ doorCD:
       value: 30s
   image:
     name: docker.io/beopenit/door-cd-operator
-    version: v3.0.4
+    version: v3.0.8
+  # env (map) is accepted for DKS compatibility but NOT rendered: set the
+  # operator variables with envs above. Rendering env.DEFAULT_INTERNAL_GATEWAY_DOMAIN
+  # would move the internal service names off door.local.
+  # env:
+  #   DEFAULT_INTERNAL_GATEWAY_DOMAIN: door.local
   # resources:
   #   requests:
   #     cpu: 100m
@@ -60,7 +76,7 @@ doorAPIM:
       value: ""
   image:
     name: docker.io/doorcloud/apim-operator
-    version: v3.0.4
+    version: v3.0.11
   # resources:
   #   requests:
   #     cpu: 100m
@@ -74,7 +90,7 @@ doorHelm:
   # maxStagingReplicas: -22
   image:
     name: docker.io/beopenit/door-helm
-    version: v3.0.1
+    version: v3.0.9
   resources:
     requests:
       cpu: 100m
@@ -84,12 +100,10 @@ doorHelm:
       memory: 2Gi
 doorAgent:
   # hostAliases:
-  # - ip: xxx.xx.xx.xx
+  # - ip: 203.0.113.10
   #   hostnames:
-  #     - endpoint.app.door.africa
-  #     - endpoint-0.app.door.africa
-  #     - endpoint-1.app.door.africa
-  #     - endpoint-2.app.door.africa
+  #     - endpoint.example.com
+  #     - endpoint-0.example.com
   labels:
     # will be applied to pods and deployment
   # With defaultCluster=true the agent waits for door-api (initContainer door-api-check)
@@ -103,7 +117,7 @@ doorAgent:
   metricServer: true
   image:
     name: docker.io/beopenit/door-agent
-    version: v3.0.21
+    version: v3.0.23
   # Optional door-agent features (door-agent >= v3.0.21), off by default.
   # domainOperatorEnabled: the agent handles domain CRDs (DOMAIN_OPERATOR_ENABLED).
   # Only on a cluster that runs the Door domain operator.
@@ -171,7 +185,7 @@ monitoring:
   # nodeSelector: {}
   # tolerations: []
   # affinity: {}
-  
+
 metrics-server:
   args:
     - --kubelet-insecure-tls
@@ -206,6 +220,29 @@ doorApiGateway:
     #   service.beta.kubernetes.io/aws-load-balancer-internal: "0.0.0.0/0"
     # labels:
     #   app: door-apigateway
+
+  # Delegate door-apigateway-tls to tenant namespaces so HTTPProxies can
+  # reference the shared gateway certificate cross-namespace (Contour requirement).
+  tlsDelegation:
+    enabled: true
+
+  # Branded catch-all for unmatched gateway traffic + attaches a route to the
+  # HTTPS listener so Contour programs Envoy :8443 (fixes TCP-refused on 443).
+  defaultBackend:
+    enabled: true
+    replicas: 1
+    image:
+      repository: docker.io/doorcloud/door-apim-default-backend
+      # Pin an immutable tag; never deploy :latest on workloads.
+      tag: "v.0.0.a548fce"
+      pullPolicy: IfNotPresent
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 64Mi
 
 ciDockerEngine:
   enabled: true
