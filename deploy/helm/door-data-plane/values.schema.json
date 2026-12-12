@@ -1,0 +1,678 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "door-agent chart values",
+  "description": "Strict on the keys a caller (DKS, cno-api control plane, door-ui install script) writes: an unknown key fails the install instead of being silently ignored.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "properties": {
+        "doorAPI": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "labels": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "protocol": {
+              "type": "string"
+            },
+            "internalServiceName": {
+              "type": "string"
+            },
+            "externalUrl": {
+              "type": "string"
+            },
+            "heathCheck": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "image": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "endpoint": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "defaultCluster": {
+      "type": "boolean"
+    },
+    "defaultClusterType": {
+      "type": "string"
+    },
+    "doorOnboarding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Container image: name (repository) and version (tag). repository/tag are not read by this chart."
+        },
+        "viewerRole": {
+          "type": "string"
+        },
+        "envs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resources": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "doorCD": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "envs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "env": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Accepted for DKS compatibility, not rendered. Use envs."
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Container image: name (repository) and version (tag). repository/tag are not read by this chart."
+        },
+        "resources": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "doorAPIM": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "envs": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Container image: name (repository) and version (tag). repository/tag are not read by this chart."
+        },
+        "resources": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "doorHelm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "labels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Container image: name (repository) and version (tag). repository/tag are not read by this chart."
+        },
+        "resources": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "doorAgent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hostAliases": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "labels": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "waitForDoorApi": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "nodeSelector": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "tolerations": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "affinity": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "metricServer": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "description": "Container image: name (repository) and version (tag). repository/tag are not read by this chart."
+        },
+        "domainOperatorEnabled": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "smartPortListenScan": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "rateLimit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "METRICS_SERVER_RATE_LIMIT_DURATION_MS": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "METRICS_SERVER_RATE_LIMIT": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "METRICS_SERVER_REQUEST_TIMEOUT_SECOND": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "METRICS_SERVER_LOOP_INTERVAL_SECOND": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          }
+        },
+        "pipeline": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "resources": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "kafka": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "brokers": {
+              "type": "string"
+            },
+            "userSecret": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "caSecret": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "licence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "uuid": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "crt": {
+              "type": "string"
+            },
+            "ca": {
+              "type": "string"
+            },
+            "secret": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include": {
+          "type": "boolean"
+        },
+        "pvcSize": {
+          "type": "string"
+        },
+        "accessMode": {
+          "type": "string"
+        },
+        "storageClassName": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "imagePullPolicy": {
+          "type": "string"
+        },
+        "scrapeInterval": {
+          "type": "string"
+        },
+        "resources": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "nodeSelector": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "tolerations": {
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "affinity": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "metrics-server": {
+      "type": "object"
+    },
+    "doorApiGateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "internal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "type": {
+              "type": "string"
+            },
+            "nodeSelector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tolerationsKey": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "replicas": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "annotations": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "labels": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        },
+        "external": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "loadBalancerIP": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "externalIPs": {
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "nodeSelector": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tolerationsKey": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unsecureHostPort": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "secureHostPort": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "replicas": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "annotations": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "labels": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
+        },
+        "tlsDelegation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            }
+          }
+        },
+        "defaultBackend": {
+          "type": "object"
+        }
+      }
+    },
+    "ciDockerEngine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "service": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "storage": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "prune": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "networkPolicy": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

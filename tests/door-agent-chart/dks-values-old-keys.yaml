@@ -1,0 +1,47 @@
+# Values as DKS wrote them before dks-agent 38a03da: image.repository/tag,
+# and the short keys onboarding/apim. The chart ignored them and installed
+# its own defaults. The schema must now refuse them.
+defaultCluster: false
+global:
+  doorAPI:
+    externalUrl: https://api.example.com
+doorAgent:
+  image:
+    repository: docker.io/beopenit/door-agent
+    tag: t-agent
+  metricServer: true
+  kafka:
+    brokers: kafka.example.com:9094
+  licence:
+    secret:
+      name: door-agent-licence
+onboarding:
+  image:
+    repository: docker.io/beopenit/onboarding-operator-kubernetes
+    tag: t-onb
+doorCD:
+  image:
+    repository: docker.io/beopenit/door-cd-operator
+    tag: t-cd
+  env:
+    DEFAULT_INTERNAL_GATEWAY_DOMAIN: apps.example.com
+apim:
+  image:
+    repository: docker.io/doorcloud/apim-operator
+    tag: t-apim
+doorHelm:
+  image:
+    repository: docker.io/beopenit/door-helm
+    tag: t-helm
+monitoring:
+  include: false
+ciDockerEngine:
+  enabled: false
+doorApiGateway:
+  external:
+    type: loadBalancer
+    nodeSelector: null
+    tolerationsKey: null
+    loadBalancerIP: 203.0.113.10
+  internal:
+    enabled: false

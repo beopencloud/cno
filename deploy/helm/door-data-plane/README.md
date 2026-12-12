@@ -1,116 +1,84 @@
-## DOOR data-plane helm chart
+# door-agent (door-data-plane)
 
-## Prerequisites
-- Kubernetes: 1.20, 1.21, 1.22
+Helm chart for the Door dataplane on Kubernetes:
 
-- ```shell
-   kubectl create namespace door-system
-  ```
-## Get Repo Info
+- Door agent
+- Contour / Envoy APIM gateway (`door-apigateway`)
+- Optional APIM / CD / CI / onboard / helm-operator / monitoring components
 
-```
-helm repo add door-repo https://beopencloud.github.io/cno
-helm repo update 
-```
+**Chart name:** `door-agent` (see `Chart.yaml`)  
+**Version:** see `Chart.yaml` `version`
 
-## Install Chart DOOR data-plane
+## Default backend (APIM)
 
-```
-helm install door door-repo/door-agent --namespace door-system --create-  namespace
-```
+When `doorApiGateway.defaultBackend.enabled` is true (and the external gateway
+type is `loadBalancer` or `hostPort`), the chart deploys:
 
-## Uninstall DOOR data-plane
+- `Deployment` / `Service` `door-apim-default-backend` in `door-apigateway`
+- Catch-all `HTTPRoute` on `Gateway/door` listeners `http` and `https`
 
-```
-helm uninstall door-agent --namespace door-system
-kubectl delete namespace door-system
-```
+Unmatched traffic gets a branded Door APIM page, and the HTTPS listener stays
+programmed in Envoy.
 
-## Configuration
-```shell
-kubectl create secret generic my-licence \
---from-literal=uuid=<uuid licence>
---from-file=user.key=<user.key>
---from-file=user.crt=<user.crt>
---from-file=ca.crt=<ca.crt>
---namespace door-system
-```
+Image: `docker.io/doorcloud/door-apim-default-backend` (immutable tags only).
 
-- __DOOR API infos__
+## Values of interest
 
 ```yaml
 global:
-  # door-api config
   doorAPI:
-    protocol: http
-    # internalServiceName: door-api-svc
-    externalUrl: api.door.io
-    ...
+    externalUrl: https://api.example.com   # required — your Door API URL
+
+doorApiGateway:
+  external:
+    type: loadBalancer
+    # loadBalancerIP: "…"
+  defaultBackend:
+    enabled: true
+    image:
+      repository: docker.io/doorcloud/door-apim-default-backend
+      tag: "v.0.0.<sha>"   # never :latest
 ```
 
-- __Config DOOR Agent__
+Provide licence material and Kafka brokers via values (do not commit real
+secrets). See [`values.yaml`](./values.yaml) and [`../../README.md`](../../README.md).
 
-Set metricServer to false if you already have metric server installed in the cluster.
+## Changes in v3.0.23
 
-```yaml
-doorAgent:
-  metricServer: true
-  image:
-    name: docker.io/beopenit/door-agent
-    version: v1.0.0
-  kafka:
-    brokers: <kafka brokers>
-  licence:
-    secret:
-      name: my-licence
-```
+One chart line again. `doorcloud/door` is the source; `beopencloud/cno`
+carries the same package as a mirror. v3.0.23 is v3.0.18 of this repository
+plus what `beopencloud/cno` added in v3.0.19 to v3.0.22.
 
-- __Changes in v3.0.22__
+- **Default images are the production set**: door-agent `v3.0.23`
+  (v3.0.22 plus the fix of the logger panic on a failed Kafka send),
+  door-cd-operator `v3.0.8`, apim-operator `v3.0.11`, door-helm `v3.0.9`,
+  onboarding-operator-kubernetes `v3.0.2`. Before, the defaults dated from
+  August (door-agent `v3.0.7`, which cannot talk to a Kafka 4 bus).
+- **`values.schema.json`**: unknown keys are refused at the top level, in the
+  five component blocks and in their `image` blocks, in `global.doorAPI`,
+  `doorAgent.kafka`, `doorAgent.licence`, `monitoring`, `ciDockerEngine` and
+  `doorApiGateway`. An image is `image.name` + `image.version`:
+  `image.repository` / `image.tag`, or the short keys `onboarding` / `apim`,
+  now fail the install with a schema error instead of being ignored.
+- **Onboarding operator**: `DEFAULT_VIEWER_ROLE` is now set, from
+  `doorOnboarding.viewerRole` (default `door-viewer-cluster-role`, the
+  ClusterRole this chart creates). Without it the operator bound viewers to
+  `viewer`, which does not exist. Extra variables: `doorOnboarding.envs`.
+- **`doorCD.env`** (a map) is accepted but not rendered. The CD operator reads
+  its variables from `doorCD.envs` (a list); `DEFAULT_INTERNAL_GATEWAY_DOMAIN`
+  stays `door.local` unless you set it there.
+- From `beopencloud/cno`: `doorAgent.waitForDoorApi`,
+  `doorAgent.nodeSelector` / `tolerations` / `affinity`,
+  `doorAgent.kafka.userSecret` / `caSecret`,
+  `doorAgent.rateLimit.METRICS_SERVER_LOOP_INTERVAL_SECOND` (default 120),
+  `doorAgent.domainOperatorEnabled` and `doorAgent.smartPortListenScan`
+  (rendered only when exactly `true`), and a lighter Prometheus in
+  `door-monitoring` (image pinned to `prom/prometheus:v3.16.0`, pull
+  `IfNotPresent`, scrape every 15s, demo alert removed, `maxSurge: 0` because
+  the volume is ReadWriteOnce, optional `resources` and scheduling under
+  `monitoring.*`).
+- Kept from this repository: the APIM default backend, the
+  `door-apigateway-tls-delegation`, and the Prometheus volume permissions
+  (`init-permissions` and `fsGroupChangePolicy`).
 
-- Default door-agent image: `v3.0.21` instead of `v3.0.5`. A new install now gets the agent that runs on the Door control-plane cluster. Set `doorAgent.image.version` to keep another version.
-- Two optional door-agent settings, off by default and rendered only when `true`:
-
-```yaml
-doorAgent:
-  # DOMAIN_OPERATOR_ENABLED: the agent handles domain CRDs. Only on a cluster
-  # that runs the Door domain operator.
-  domainOperatorEnabled: false
-  # SMART_PORT_LISTEN_SCAN: read listening ports from /proc on App status sync.
-  smartPortListenScan: false
-```
-
-With `smartPortListenScan: true`, the agent can start ephemeral containers from `harbor.tooling.door.africa/default/smart-port-proc:1` and `busybox:1.36`. Enable it only on a cluster that can pull them. Both keys render only when they are exactly `true`.
-
-- __Changes in v3.0.21__
-
-- door-agent: new env `METRICS_SERVER_LOOP_INTERVAL_SECOND`, the pause between two endpoint metrics cycles. door-agent v3.0.21 reads it (default 30 in the agent); older agents ignore it.
-
-```yaml
-doorAgent:
-  rateLimit:
-    METRICS_SERVER_LOOP_INTERVAL_SECOND: 120  # the template uses 120 when unset
-```
-
-- Prometheus in `door-monitoring`: scrape and rule evaluation every 15s instead of 5s; the demo rule and the alerting block are removed; image pinned to `prom/prometheus:v3.16.0` with `IfNotPresent`; strategy RollingUpdate with `maxSurge: 0` and `maxUnavailable: 1` (the PVC is RWO); optional `resources`, `nodeSelector`, `tolerations` and `affinity`. See `monitoring.*` in values.yaml.
-
-- __Optional door-agent settings (v3.0.16)__
-
-All of them default to the previous rendering.
-
-```yaml
-doorAgent:
-  # defaultCluster=true only: set to false to drop the door-api-check initContainer
-  # (door-api not deployed in this cluster).
-  waitForDoorApi: true
-  # Scheduling of the door-agent Deployment, rendered only when set.
-  nodeSelector:
-    workload-tier: heavy
-  tolerations: []
-  affinity: {}
-  kafka:
-    # Secrets of the kafka-user and kafka-ca volumes. Empty keeps the historical names
-    # (door-kafka-superadmin / the licence Secret when defaultCluster=false, and
-    # door-kafka-cluster-cluster-ca-cert).
-    userSecret: door-agent-do-kafka-user
-    caSecret: door-agent-do-kafka-ca
-```
+Render tests, no cluster needed: `tests/door-agent-chart/test.sh`.

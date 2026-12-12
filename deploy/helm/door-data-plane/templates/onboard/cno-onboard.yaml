@@ -71,4 +71,14 @@ spec:
                   fieldPath: metadata.name
             - name: OPERATOR_NAME
               value: "door-onboarding-operator"
+            {{- /*
+              The operator binds viewers to the ClusterRole named by DEFAULT_VIEWER_ROLE.
+              Its built-in default is "viewer", which this chart does not create:
+              the chart creates door-viewer-cluster-role (cno-onboard-user-role.yaml).
+            */}}
+            - name: DEFAULT_VIEWER_ROLE
+              value: {{ .Values.doorOnboarding.viewerRole | default "door-viewer-cluster-role" | quote }}
+            {{- with .Values.doorOnboarding.envs }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
 

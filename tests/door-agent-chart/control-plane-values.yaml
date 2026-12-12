@@ -1,0 +1,90 @@
+# Shape of the values of a Door control-plane cluster (defaultCluster=true),
+# same keys as the production control plane, example hosts.
+defaultCluster: true
+defaultClusterType: kubernetes
+global:
+  doorAPI:
+    protocol: https
+    externalUrl: https://api.example.com
+    internalServiceName: door-api
+    heathCheck:
+      endpoint: /api/v1/healthy
+      image:
+        name: docker.io/nginxinc/nginx-unprivileged
+        version: latest
+doorAgent:
+  metricServer: false
+  image:
+    name: docker.io/beopenit/door-agent
+    version: v3.0.22
+  rateLimit:
+    METRICS_SERVER_RATE_LIMIT: 500
+    METRICS_SERVER_RATE_LIMIT_DURATION_MS: 10
+    METRICS_SERVER_REQUEST_TIMEOUT_SECOND: 30
+    METRICS_SERVER_LOOP_INTERVAL_SECOND: 120
+  domainOperatorEnabled: true
+  smartPortListenScan: true
+  kafka:
+    brokers: door-kafka-cluster-kafka-bootstrap:9093
+  licence:
+    secret:
+      name: my-licence
+doorCD:
+  image:
+    name: docker.io/beopenit/door-cd-operator
+    version: v3.0.8
+  envs:
+    - name: MAX_STAGING_REPLICAS
+      value: "-1"
+    - name: DOOR_AUTO_GEN_LISTENER
+      value: "false"
+    - name: INSECURE_REGISTRIES
+      value: ""
+    - name: DEFAULT_INTERNAL_GATEWAY_DOMAIN
+      value: door.local
+    - name: DEFAULT_TIMEOUT
+      value: 30s
+doorHelm:
+  image:
+    name: docker.io/beopenit/door-helm
+    version: v3.0.9
+doorOnboarding:
+  image:
+    name: docker.io/beopenit/onboarding-operator-kubernetes
+    version: v3.0.2
+doorAPIM:
+  image:
+    name: docker.io/doorcloud/apim-operator
+    version: v3.0.11
+doorApiGateway:
+  internal:
+    enabled: false
+  external:
+    type: loadBalancer
+    nodeSelector: ""
+    tolerationsKey: ""
+    replicas: 3
+    annotations:
+      service.beta.kubernetes.io/do-loadbalancer-type: REGIONAL_NETWORK
+monitoring:
+  include: true
+  pvcSize: 25Gi
+  storageClassName: do-block-storage
+  accessMode: ReadWriteOnce
+  image: docker.io/prom/prometheus:v3.16.0
+  imagePullPolicy: IfNotPresent
+  scrapeInterval: 15s
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1536Mi
+    limits:
+      cpu: "2"
+      memory: 3Gi
+  tolerations:
+    - key: exclusive
+      operator: Equal
+      value: "true"
+      effect: NoSchedule
+ciDockerEngine:
+  enabled: false
